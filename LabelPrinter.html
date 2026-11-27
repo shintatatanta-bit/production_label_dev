@@ -782,6 +782,12 @@
       border-radius: 6px;
       cursor: pointer;
     }
+
+    /* G1〜G300用の青色ラベル */
+    .label-cell.is-blue-label,
+    .label-cell.is-blue-label .cell-code-box {
+      background: #81d4fa !important;
+    }
   </style>
 </head>
 <body>
@@ -1347,6 +1353,14 @@
       closeQtyModal();
     }
 
+    // レコード番号が G1〜G300 かどうかを判定する関数
+    function isBlueLabelCode(recordNo) {
+      const m = String(recordNo || '').trim().match(/^G(\d+)$/i);
+      if (!m) return false;
+      const num = parseInt(m[1], 10);
+      return num >= 1 && num <= 300;
+    }
+
     function updatePreview() {
       const container = document.getElementById('sheetsContainer');
       container.innerHTML = '';
@@ -1420,6 +1434,9 @@
         if (slot >= startSlotIndex && (slot - startSlotIndex) < sequence.length) {
           const item = sequence[slot - startSlotIndex];
           cell.classList.remove('empty-cell');
+          if (isBlueLabelCode(item.recordNo)) {
+            cell.classList.add('is-blue-label');
+          }
 
           let expText = '';
           if (!item.isBlank && item.expiryDate) {
@@ -1500,6 +1517,7 @@
         '.sheet-a4 { width: 210mm; height: 297mm; background: white; padding-top: 16.5mm; padding-bottom: 16.5mm; padding-left: 13.5mm; padding-right: 13.5mm; page-break-after: avoid !important; overflow: hidden; box-sizing: border-box; }' +
         '.label-grid { display: grid; grid-template-columns: repeat(5, 35.0mm); grid-template-rows: repeat(19, 12.0mm); column-gap: 2.0mm; row-gap: 2.0mm; width: 183.0mm; height: 264.0mm; }' +
         '.label-cell { width: 35.0mm; height: 12.0mm; border-radius: 1.2mm; border: 0.5px solid rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden; background: #ffea3b !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
+        '.label-cell.is-blue-label, .label-cell.is-blue-label .cell-code-box { background: #81d4fa !important; }' +
         '.label-cell.empty-cell { background: transparent !important; border: none !important; }' +
         '.cell-row-top { height: 4.2mm; padding: 1.1mm 1.0mm 0.1mm 1.0mm; border-bottom: 0.6px solid #111; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }' +
         '.cell-product-name { font-size: 6.8pt; font-weight: 900; color: #000; white-space: nowrap; line-height: 1.0; letter-spacing: -0.2px; display: inline-block; transform-origin: left center; }' +
