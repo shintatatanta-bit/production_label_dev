@@ -788,6 +788,32 @@
     .label-cell.is-blue-label .cell-code-box {
       background: #81d4fa !important;
     }
+
+    /* 商品リストが増えすぎたときに内部スクロールにする */
+    #itemsContainer {
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    /* 折りたたみ時のスタイル（商品リストとステータスバーを隠す） */
+    .control-panel.is-collapsed #itemsContainer,
+    .control-panel.is-collapsed .status-bar {
+      display: none !important;
+    }
+    .control-panel.is-collapsed {
+      padding: 6px 16px;
+    }
+
+    /* 開閉ボタン */
+    .btn-toggle-panel {
+      background: #e8f0fe;
+      color: #1a73e8;
+      border: 1px solid #c2e7ff;
+    }
+    .btn-toggle-panel:hover {
+      background: #d2e3fc;
+    }
   </style>
 </head>
 <body>
@@ -798,6 +824,7 @@
 
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2px;">
       <div style="display:flex; align-items:center; gap:10px;">
+        <button type="button" class="btn btn-toggle-panel" id="btnTogglePanel" onclick="toggleControlPanel()">▲ 折りたたむ</button>
         <button type="button" class="btn btn-add-line" id="btnAddLine" onclick="addNewItemRow()">＋ 商品を追加</button>
         <span style="font-size:12px; font-weight:bold;" id="lblTotalUsage">合計: 0 / 95枚 (残り 95枚)</span>
       </div>
@@ -992,10 +1019,20 @@
         .getAllProductMaster();
     };
 
+    // 上部パネルの折りたたみ切り替え
+    function toggleControlPanel() {
+      const panel = document.getElementById('topControlPanel');
+      const btn = document.getElementById('btnTogglePanel');
+      const isCollapsed = panel.classList.toggle('is-collapsed');
+      btn.innerText = isCollapsed ? '▼ 入力欄を開く' : '▲ 折りたたむ';
+    }
+
     // ① 新規行作成時の日付を空欄にする
     function addNewItemRow() {
-      const rowId = 'row_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+      const panel = document.getElementById('topControlPanel');
+      if (panel && panel.classList.contains('is-collapsed')) toggleControlPanel();
 
+      const rowId = 'row_' + Date.now() + '_' + Math.floor(Math.random()*1000);
       const item = {
         id: rowId,
         recordNo: '',
