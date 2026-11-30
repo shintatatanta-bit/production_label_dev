@@ -1229,12 +1229,13 @@
      * レコード番号が入力されたときの処理（未登録時は申請ボタンを表示）
      */
     function onCodeSearchChange(itemId, val) {
-      // 全角英数字を自動的に半角に変換する
-      const convertedVal = String(val || "").replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(s) {
-        return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
-      });
+      // 全角英数字を半角に変換し、半角英数字（0-9, A-Z, a-z）以外を除去する
+      const convertedVal = String(val || "")
+        .replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(s) {
+          return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+        })
+        .replace(/[^0-9A-Za-z]/g, "");
 
-      // 入力欄自体の表示も半角に即時更新
       const inputEl = document.getElementById(`search_${itemId}`);
       if (inputEl && inputEl.value !== convertedVal) {
         inputEl.value = convertedVal;
