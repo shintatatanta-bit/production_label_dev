@@ -1003,20 +1003,25 @@
 
       // 2. 申請モーダル用の全商品マスタを取得
       google.script.run
-        .withSuccessHandler(function(list) {
-          allProductMaster = list || [];
-          const sel = document.getElementById('reqProductSelect');
-          if (sel) {
-            sel.innerHTML = '<option value="">-- 商品をリストから選択してください --</option>';
-            allProductMaster.forEach(m => {
-              const opt = document.createElement('option');
-              opt.value = m.productName;
-              opt.textContent = `[#${m.recordNo}] ${m.productName}`;
-              sel.appendChild(opt);
-            });
-          }
-        })
-        .getAllProductMaster();
+     .withSuccessHandler(function(list) {
+       allProductMaster = list || [];
+       console.log('getAllProductMaster 取得件数:', allProductMaster.length);
+       console.log('6273:', allProductMaster.find(m => m.recordNo === '6273'));
+       const sel = document.getElementById('reqProductSelect');
+       if (sel) {
+         sel.innerHTML = '<option value="">-- 商品をリストから選択してください --</option>';
+         allProductMaster.forEach(m => {
+           const opt = document.createElement('option');
+           opt.value = m.productName;
+           opt.textContent = `[#${m.recordNo}] ${m.productName}`;
+           sel.appendChild(opt);
+         });
+       }
+     })
+     .withFailureHandler(function(err) {
+       console.error('getAllProductMaster 失敗:', err);
+     })
+     .getAllProductMaster();
     };
 
     // 上部パネルの折りたたみ切り替え

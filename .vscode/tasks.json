@@ -4,7 +4,7 @@
         {
             "label": "GAS & Git 一括デプロイ",
             "type": "shell",
-            "command": "clasp push; clasp deploy --deploymentId AKfycbxUVoQ7uHRhCZCBOr4IODO7pHaP4RdLWb8OloBrBqd43E_JV5xl3izr2xKlg262QM4YPw; git add .; git commit -m \"${input:commitMessage}\"; git push",
+            "command": "clasp push; clasp deploy --deploymentId AKfycbyZXPyjOr6wVJ2YkKbNUdWS5B9_F8dbzFkmQqn4Oh71qGojkieop31QYxgc1Aj1PnGY3Q; git add .; git commit -m \"${input:commitMessage}\"; git push",
             "group": {
                 "kind": "build",
                 "isDefault": true
