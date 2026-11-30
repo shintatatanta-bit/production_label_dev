@@ -265,14 +265,22 @@ function approveProductRequest(rowIndex, recordNo, productName) {
 
 function debugLabelDataSource() {
   CacheService.getScriptCache().remove('SHARED_SS_ID_V1');
-  const cfgSs = getConfigSpreadsheet_();
-  const cfgSh = cfgSs.getSheetByName(CONFIG_SHEET_NAME);
   const sharedSs = getSharedSpreadsheet_();
-  const masterList = getAllProductMaster();
-  const hit6273 = masterList.find(function(item) { return item.recordNo === '6273'; });
+  const sheets = sharedSs.getSheets();
+  Logger.log('シート一覧: ' + sheets.map(function(s) { return s.getName(); }).join(', '));
 
-  Logger.log('設定スプシ名: ' + cfgSs.getName() + ' / ID: ' + cfgSs.getId());
-  Logger.log('アプリ設定シート存在: ' + (cfgSh ? 'あり' : 'なし'));
-  Logger.log('参照先スプシ名: ' + sharedSs.getName() + ' / ID: ' + sharedSs.getId());
-  Logger.log('6273の取得結果: ' + JSON.stringify(hit6273));
+  sheets.forEach(function(sh) {
+    const name = sh.getName();
+    if (name.indexOf('マスタ') !== -1 || name.indexOf('商品') !== -1) {
+      const lastRow = sh.getLastRow();
+      if (lastRow >= 2) {
+        const vals = sh.getRange(2, 1, lastRow - 1, 2).getValues();
+        for (let i = 0; i < vals.length; i++) {
+          if (normalizeCode_(vals[i][0]) === '6273') {
+            Logger.log('発見 -> シート名: [' + name + '] / ' + (i + 2) + '行目 / B列: [' + vals[i][1] + ']');
+          }
+        }
+      }
+    }
+  });
 }
