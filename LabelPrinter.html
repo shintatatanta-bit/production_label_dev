@@ -1193,10 +1193,13 @@
 
         rowDiv.innerHTML = `
           <span class="row-index-badge">#${index + 1}</span>
+          
           <input type="text" class="input-search-code" inputmode="numeric" id="search_${item.id}" value="${item.recordNo}" placeholder="番号" title="番号で検索" maxlength="5"
+  onfocus="normalizeSearchInputEl(this, '${item.id}')"
+  onclick="normalizeSearchInputEl(this, '${item.id}')"
   oncompositionstart="this.dataset.composing = '1'"
-  oncompositionend="this.dataset.composing = ''; onCodeSearchChange('${item.id}', this.value)"
-  oninput="if (!this.dataset.composing && !event.isComposing) onCodeSearchChange('${item.id}', this.value)">
+  oncompositionend="this.dataset.composing = ''; const el = this; const v = this.value; setTimeout(function() { normalizeAndSearch(el, '${item.id}', v); }, 0);"
+  oninput="if (!this.dataset.composing && !event.isComposing) normalizeAndSearch(this, '${item.id}', this.value)">
           <span id="prodName_${item.id}" style="font-size: 12px; font-weight: bold; color: #1a73e8; background: #fff; padding: 4px 8px; border-radius: 4px; border: 1px solid #dadce0; min-width: 220px; display: inline-block;">
             ${item.productName || '-- 商品名未設定 --'}
           </span>
@@ -1228,32 +1231,42 @@
       });
     }
 
-    /**
-     * レコード番号が入力されたときの処理（未登録時は申請ボタンを表示）
-     */
-    function onCodeSearchChange(itemId, val) {
-      const inputEl = document.getElementById(`search_${itemId}`);
-      if (inputEl && (inputEl.dataset.composing === '1' || (window.event && window.event.isComposing))) {
-        return;
-      }
-
-      const convertedVal = String(val || "")
+    function toHalfWidthCode(val) {
+      return String(val || "")
         .replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(s) {
           return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
         })
         .replace(/[^0-9A-Za-z]/g, "")
         .slice(0, 5);
+    }
 
-      if (inputEl && inputEl.value !== convertedVal) {
-        const start = inputEl.selectionStart;
-        inputEl.value = convertedVal;
-        if (typeof start === 'number') {
-          const pos = Math.min(start, convertedVal.length);
-          inputEl.setSelectionRange(pos, pos);
-        }
+    function normalizeSearchInputEl(inputEl, itemId) {
+      if (!inputEl) return;
+      const converted = toHalfWidthCode(inputEl.value);
+      if (inputEl.value !== converted) {
+        inputEl.value = converted;
       }
+      applyCodeSearchValue(itemId, converted);
+    }
 
-      const cleanVal = convertedVal.trim();
+    function normalizeAndSearch(inputEl, itemId, rawVal) {
+      const converted = toHalfWidthCode(rawVal !== undefined ? rawVal : (inputEl ? inputEl.value : ''));
+      if (inputEl && inputEl.value !== converted) {
+        inputEl.value = converted;
+      }
+      applyCodeSearchValue(itemId, converted);
+    }
+
+    function onCodeSearchChange(itemId, val) {
+      const inputEl = document.getElementById(`search_${itemId}`);
+      if (inputEl && (inputEl.dataset.composing === '1' || (window.event && window.event.isComposing))) {
+        return;
+      }
+      normalizeAndSearch(inputEl, itemId, val);
+    }
+
+    function applyCodeSearchValue(itemId, convertedVal) {
+      const cleanVal = String(convertedVal || "").trim();
       const item = itemRows.find(r => r.id === itemId);
       if (!item) return;
 
