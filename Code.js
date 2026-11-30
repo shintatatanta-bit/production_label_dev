@@ -131,6 +131,7 @@ function getProductMasterList() {
 }
 
 function getAllProductMaster() {
+  SpreadsheetApp.flush();
   const ss = getSharedSpreadsheet_();
   const sh = getOrCreateSheet_(ss, SHEET_NAMES_.ALL_MASTER, [
     'レコード番号',
