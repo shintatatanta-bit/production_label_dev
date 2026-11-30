@@ -1193,7 +1193,10 @@
 
         rowDiv.innerHTML = `
           <span class="row-index-badge">#${index + 1}</span>
-          <input type="text" class="input-search-code" inputmode="numeric" id="search_${item.id}" value="${item.recordNo}" placeholder="番号" title="番号で検索" maxlength="5" oninput="onCodeSearchChange('${item.id}', this.value)">
+          <input type="text" class="input-search-code" inputmode="numeric" id="search_${item.id}" value="${item.recordNo}" placeholder="番号" title="番号で検索" maxlength="5"
+  oncompositionstart="this.dataset.composing = '1'"
+  oncompositionend="this.dataset.composing = ''; onCodeSearchChange('${item.id}', this.value)"
+  oninput="if (!this.dataset.composing && !event.isComposing) onCodeSearchChange('${item.id}', this.value)">
           <span id="prodName_${item.id}" style="font-size: 12px; font-weight: bold; color: #1a73e8; background: #fff; padding: 4px 8px; border-radius: 4px; border: 1px solid #dadce0; min-width: 220px; display: inline-block;">
             ${item.productName || '-- 商品名未設定 --'}
           </span>
@@ -1229,16 +1232,25 @@
      * レコード番号が入力されたときの処理（未登録時は申請ボタンを表示）
      */
     function onCodeSearchChange(itemId, val) {
-      // 全角英数字を半角に変換し、半角英数字（0-9, A-Z, a-z）以外を除去する
+      const inputEl = document.getElementById(`search_${itemId}`);
+      if (inputEl && (inputEl.dataset.composing === '1' || (window.event && window.event.isComposing))) {
+        return;
+      }
+
       const convertedVal = String(val || "")
         .replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(s) {
           return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
         })
-        .replace(/[^0-9A-Za-z]/g, "");
+        .replace(/[^0-9A-Za-z]/g, "")
+        .slice(0, 5);
 
-      const inputEl = document.getElementById(`search_${itemId}`);
       if (inputEl && inputEl.value !== convertedVal) {
+        const start = inputEl.selectionStart;
         inputEl.value = convertedVal;
+        if (typeof start === 'number') {
+          const pos = Math.min(start, convertedVal.length);
+          inputEl.setSelectionRange(pos, pos);
+        }
       }
 
       const cleanVal = convertedVal.trim();
