@@ -284,3 +284,19 @@ function debugLabelDataSource() {
     }
   });
 }
+
+function debugGetAllProductMaster() {
+  const ss = getSharedSpreadsheet_();
+  const sh = getOrCreateSheet_(ss, SHEET_NAMES_.ALL_MASTER, [
+    'レコード番号',
+    'レシピ名-------------------------------'
+  ]);
+  Logger.log('参照シート名: ' + sh.getName() + ' / 最終行: ' + sh.getLastRow());
+  const topRows = sh.getRange(2, 1, Math.min(5, sh.getLastRow() - 1), 2).getValues();
+  Logger.log('2〜6行目(A:B): ' + JSON.stringify(topRows));
+
+  const list = getAllProductMaster();
+  Logger.log('getAllProductMaster 件数: ' + list.length);
+  Logger.log('6273 検索結果: ' + JSON.stringify(list.find(function(x) { return x.recordNo === '6273'; })));
+  Logger.log('先頭3件: ' + JSON.stringify(list.slice(0, 3)));
+}
