@@ -1193,7 +1193,7 @@
 
         rowDiv.innerHTML = `
           <span class="row-index-badge">#${index + 1}</span>
-          <input type="text" class="input-search-code" id="search_${item.id}" value="${item.recordNo}" placeholder="番号" title="番号で検索" maxlength="5" oninput="onCodeSearchChange('${item.id}', this.value)">
+          <input type="text" class="input-search-code" inputmode="numeric" id="search_${item.id}" value="${item.recordNo}" placeholder="番号" title="番号で検索" maxlength="5" oninput="onCodeSearchChange('${item.id}', this.value)">
           <span id="prodName_${item.id}" style="font-size: 12px; font-weight: bold; color: #1a73e8; background: #fff; padding: 4px 8px; border-radius: 4px; border: 1px solid #dadce0; min-width: 220px; display: inline-block;">
             ${item.productName || '-- 商品名未設定 --'}
           </span>
