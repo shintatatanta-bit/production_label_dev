@@ -1571,6 +1571,23 @@
         return;
       }
 
+      // 印刷対象（枚数1以上）をバックグラウンドでスプレッドシートへ記録
+      const printedItems = itemRows
+        .filter(r => (Number(r.qty) || 0) > 0)
+        .map(r => ({
+          recordNo: r.recordNo || '',
+          productName: r.productName || '',
+          expiryDate: r.expiryDate || '',
+          isBlank: !!r.isBlank,
+          qty: Number(r.qty) || 0
+        }));
+
+      if (printedItems.length > 0) {
+        google.script.run
+          .withFailureHandler(err => console.error('印刷履歴の記録エラー:', err))
+          .recordPrintHistory(printedItems);
+      }
+
       const clone = container.cloneNode(true);
       const guides = clone.querySelectorAll('.screen-grid-guide');
       for (let i = 0; i < guides.length; i++) {

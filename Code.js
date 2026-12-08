@@ -11,7 +11,8 @@ const CONFIG_KEY_SHARED_SS_ID = '差分チェッカー共有シートID';
 const SHEET_NAMES_ = {
   ALL_MASTER: '全商品マスタ',
   PRODUCT_LIST: '商品リスト',
-  ADD_REQUESTS: '商品追加申請'
+  ADD_REQUESTS: '商品追加申請',
+  PRINT_HISTORY: '印刷履歴'
 };
 
 function doGet(e) {
@@ -299,4 +300,88 @@ function debugGetAllProductMaster() {
   Logger.log('getAllProductMaster 件数: ' + list.length);
   Logger.log('6273 検索結果: ' + JSON.stringify(list.find(function(x) { return x.recordNo === '6273'; })));
   Logger.log('先頭3件: ' + JSON.stringify(list.slice(0, 3)));
+}
+
+/**
+ * 印刷ボタン押下時に「印刷履歴」へ追記し、「商品リスト」D列の最終印刷日を上書きする
+ */
+function recordPrintHistory(items) {
+  if (!Array.isArray(items) || items.length === 0) {
+    return { success: false, message: '記録対象がありません。' };
+  }
+
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+
+    const ss = getSharedSpreadsheet_();
+    const tz = Session.getScriptTimeZone() || 'Asia/Tokyo';
+    const now = new Date();
+    const nowDateTimeStr = Utilities.formatDate(now, tz, 'yyyy/MM/dd HH:mm:ss');
+    const todayStr = Utilities.formatDate(now, tz, 'yyyy/MM/dd');
+
+    // 1. 「印刷履歴」シートへ一括追記
+    const histSh = getOrCreateSheet_(ss, SHEET_NAMES_.PRINT_HISTORY, [
+      '印刷日時',
+      'レコード番号',
+      '商品名',
+      '賞味期限',
+      '印刷枚数'
+    ]);
+
+    const histRows = [];
+    const printedCodeSet = {};
+
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i] || {};
+      const qty = Number(it.qty) || 0;
+      if (qty <= 0) continue;
+
+      const recNo = normalizeCode_(it.recordNo);
+      const prodName = String(it.productName || '').trim();
+      const expText = it.isBlank ? '空欄' : String(it.expiryDate || '').trim();
+
+      histRows.push([nowDateTimeStr, recNo, prodName, expText, qty]);
+      if (recNo) {
+        printedCodeSet[recNo] = true;
+      }
+    }
+
+    if (histRows.length > 0) {
+      histSh.getRange(histSh.getLastRow() + 1, 1, histRows.length, 5).setValues(histRows);
+    }
+
+    // 2. 「商品リスト」シートのD列（最終印刷日）を上書き
+    const listSh = ss.getSheetByName(SHEET_NAMES_.PRODUCT_LIST);
+    if (listSh && listSh.getLastRow() >= 2 && Object.keys(printedCodeSet).length > 0) {
+      // D1に見出しがなければセット
+      if (!String(listSh.getRange(1, 4).getValue() || '').trim()) {
+        listSh.getRange(1, 4).setValue('最終印刷日');
+      }
+
+      const lastRow = listSh.getLastRow();
+      const codes = listSh.getRange(2, 1, lastRow - 1, 1).getValues();
+      const colD = listSh.getRange(2, 4, lastRow - 1, 1).getValues();
+
+      let updated = false;
+      for (let r = 0; r < codes.length; r++) {
+        const recNo = normalizeCode_(codes[r][0]);
+        if (printedCodeSet[recNo]) {
+          colD[r][0] = todayStr;
+          updated = true;
+        }
+      }
+
+      if (updated) {
+        listSh.getRange(2, 4, lastRow - 1, 1).setValues(colD);
+      }
+    }
+
+    SpreadsheetApp.flush();
+    return { success: true, count: histRows.length };
+  } catch (err) {
+    return { success: false, message: err.message };
+  } finally {
+    lock.releaseLock();
+  }
 }
